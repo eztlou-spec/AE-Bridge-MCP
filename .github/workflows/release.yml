@@ -1,0 +1,29 @@
+name: Release
+# Tag vX.Y.Z after committing fresh bridges/revit/dist binaries (built locally with scripts/build_revit.ps1,
+# because Autodesk API DLLs cannot be used on CI runners).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv --python 3.12
+      - run: uv pip install -e ".[http,dev]"
+      - run: .venv\Scripts\python -m pytest -q
+      - name: Version matches tag
+        shell: pwsh
+        run: |
+          $v = (.venv\Scripts\python -c "import ae_bridge; print(ae_bridge.__version__)").Trim()
+          if ("v$v" -ne "${{ github.ref_name }}") { throw "Package version $v does not match tag ${{ github.ref_name }}" }
+      - run: uv build
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

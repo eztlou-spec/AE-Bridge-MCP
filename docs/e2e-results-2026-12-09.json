@@ -1,0 +1,1591 @@
+[
+  {
+    "tool": "app_status",
+    "args": {
+      "app": "revit"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.11,
+    "result": {
+      "app": "revit",
+      "integration_status": "experimental",
+      "instances": [
+        {
+          "version": "2026",
+          "pid": 28360,
+          "port": 48910,
+          "responding": true,
+          "active_document": "Project1",
+          "build": "26.0.4.409"
+        }
+      ],
+      "connected": true
+    }
+  },
+  {
+    "tool": "revit_new_project",
+    "args": {
+      "name": "AE-Bridge-E2E",
+      "template": "default",
+      "unit_system": "metric"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 19.84,
+    "result": {
+      "title": "AE-Bridge-E2E-2",
+      "path": "%USERPROFILE%\\Documents\\AE-Bridge\\projects\\AE-Bridge-E2E-2.rvt",
+      "active": true,
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_document_info",
+    "args": null,
+    "ok": true,
+    "is_error": false,
+    "seconds": 1.45,
+    "result": {
+      "title": "AE-Bridge-E2E-2",
+      "path": "%USERPROFILE%\\Documents\\AE-Bridge\\projects\\AE-Bridge-E2E-2.rvt",
+      "saved": true,
+      "is_family": false,
+      "is_modified": false,
+      "is_workshared": false,
+      "display_length_unit": "Feet and fractional inches",
+      "levels": 2,
+      "element_count": 5960,
+      "active_view": {
+        "id": 32,
+        "name": "L1 - Architectural",
+        "type": "FloorPlan"
+      },
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_list_levels",
+    "args": null,
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.07,
+    "result": {
+      "levels": [
+        {
+          "id": 30,
+          "name": "L1",
+          "elevation": 0
+        },
+        {
+          "id": 9946,
+          "name": "L2",
+          "elevation": 3.6576
+        }
+      ],
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_create_level",
+    "args": {
+      "elevation": 3.5,
+      "name": "E2E Roof Level"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.29,
+    "result": {
+      "created": [
+        {
+          "id": 1240472,
+          "name": "E2E Roof Level",
+          "category": "Levels",
+          "type": "1/4\" Head",
+          "type_id": 27
+        }
+      ],
+      "count": 1,
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_create_material",
+    "args": {
+      "name": "E2E Plaster",
+      "color": [
+        230,
+        225,
+        210
+      ]
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.16,
+    "result": {
+      "id": 1240483,
+      "name": "E2E Plaster",
+      "existed": false,
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_create_wall_type",
+    "args": {
+      "name": "E2E Exterior 300",
+      "layers": [
+        {
+          "function": "finish1",
+          "thickness": 0.02,
+          "material": "E2E Plaster"
+        },
+        {
+          "function": "insulation",
+          "thickness": 0.05,
+          "material": "E2E Insulation"
+        },
+        {
+          "function": "structure",
+          "thickness": 0.2,
+          "material": "E2E Concrete"
+        },
+        {
+          "function": "finish2",
+          "thickness": 0.02,
+          "material": "E2E Plaster"
+        }
+      ]
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.52,
+    "result": {
+      "id": 1240484,
+      "name": "E2E Exterior 300",
+      "width": 0.29,
+      "layers": 4,
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_create_walls",
+    "args": {
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "closed": true,
+      "level": "L1",
+      "type": "E2E Exterior 300",
+      "height": 3.5
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.27,
+    "result": {
+      "created": [
+        {
+          "id": 1240498,
+          "name": "E2E Exterior 300",
+          "category": "Walls",
+          "type": "E2E Exterior 300",
+          "type_id": 1240484,
+          "level": "L1",
+          "location": {
+            "start": [
+              0,
+              0,
+              0
+            ],
+            "end": [
+              10,
+              0,
+              0
+            ],
+            "length": 10
+          }
+        },
+        {
+          "id": 1240499,
+          "name": "E2E Exterior 300",
+          "category": "Walls",
+          "type": "E2E Exterior 300",
+          "type_id": 1240484,
+          "level": "L1",
+          "location": {
+            "start": [
+              10,
+              0,
+              0
+            ],
+            "end": [
+              10,
+              8,
+              0
+            ],
+            "length": 8
+          }
+        },
+        {
+          "id": 1240500,
+          "name": "E2E Exterior 300",
+          "category": "Walls",
+          "type": "E2E Exterior 300",
+          "type_id": 1240484,
+          "level": "L1",
+          "location": {
+            "start": [
+              10,
+              8,
+              0
+            ],
+            "end": [
+              0,
+              8,
+              0
+            ],
+            "length": 10
+          }
+        },
+        {
+          "id": 1240501,
+          "name": "E2E Exterior 300",
+          "category": "Walls",
+          "type": "E2E Exterior 300",
+          "type_id": 1240484,
+          "level": "L1",
+          "location": {
+            "start": [
+              0,
+              8,
+              0
+            ],
+            "end": [
+              0,
+              0,
+              0
+            ],
+            "length": 8
+          }
+        }
+      ],
+      "count": 4,
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_create_walls",
+    "args": {
+      "points": [
+        [
+          6,
+          0
+        ],
+        [
+          6,
+          8
+        ]
+      ],
+      "level": "L1",
+      "height": 3.5
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.18,
+    "result": {
+      "created": [
+        {
+          "id": 1240502,
+          "name": "Generic - 6\"",
+          "category": "Walls",
+          "type": "Generic - 6\"",
+          "type_id": 441445,
+          "level": "L1",
+          "location": {
+            "start": [
+              6,
+              0,
+              0
+            ],
+            "end": [
+              6,
+              8,
+              0
+            ],
+            "length": 8
+          }
+        }
+      ],
+      "count": 1,
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_create_floor",
+    "args": {
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "level": "L1"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.23,
+    "result": {
+      "created": [
+        {
+          "id": 1240505,
+          "name": "Generic - 12\"",
+          "category": "Floors",
+          "type": "Generic - 12\"",
+          "type_id": 441449,
+          "level": "L1"
+        }
+      ],
+      "count": 1,
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_create_roof",
+    "args": {
+      "points": [
+        [
+          -0.5,
+          -0.5
+        ],
+        [
+          10.5,
+          -0.5
+        ],
+        [
+          10.5,
+          8.5
+        ],
+        [
+          -0.5,
+          8.5
+        ]
+      ],
+      "level": "E2E Roof Level",
+      "slope_deg": 25
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.26,
+    "result": {
+      "created": [
+        {
+          "id": 1240521,
+          "name": "Generic - 9\"",
+          "category": "Roofs",
+          "type": "Generic - 9\"",
+          "type_id": 224,
+          "level": "E2E Roof Level"
+        }
+      ],
+      "count": 1,
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_list_types",
+    "args": {
+      "category": "Doors"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.11,
+    "result": {
+      "count": 19,
+      "types": [
+        {
+          "id": 387954,
+          "family": "Door-Passage-Single-Flush",
+          "type": "30\" x 80\"",
+          "category": "Doors"
+        },
+        {
+          "id": 387956,
+          "family": "Door-Passage-Single-Flush",
+          "type": "30\" x 84\"",
+          "category": "Doors"
+        },
+        {
+          "id": 387958,
+          "family": "Door-Passage-Single-Flush",
+          "type": "36\" x 80\"",
+          "category": "Doors"
+        },
+        {
+          "id": 387960,
+          "family": "Door-Passage-Single-Flush",
+          "type": "36\" x 84\"",
+          "category": "Doors"
+        },
+        {
+          "id": 387962,
+          "family": "Door-Passage-Single-Flush",
+          "type": "36\" x 86\"",
+          "category": "Doors"
+        },
+        {
+          "id": 387964,
+          "family": "Door-Passage-Single-Flush",
+          "type": "36\" x 94\"",
+          "category": "Doors"
+        },
+        {
+          "id": 387966,
+          "family": "Door-Passage-Single-Flush",
+          "type": "36\" x 96\"",
+          "category": "Doors"
+        },
+        {
+          "id": 456430,
+          "family": "Door-Passage-Double-Flush",
+          "type": "68\" x 80\"",
+          "category": "Doors"
+        },
+        {
+          "id": 456432,
+          "family": "Door-Passage-Double-Flush",
+          "type": "68\" x 84\"",
+          "category": "Doors"
+        },
+        {
+          "id": 456434,
+          "family": "Door-Passage-Double-Flush",
+          "type": "72\" x 80\"",
+          "category": "Doors"
+        },
+        {
+          "id": 456436,
+          "family": "Door-Passage-Double-Flush",
+          "type": "72\" x 84\"",
+          "category": "Doors"
+        },
+        {
+          "id": 459547,
+          "family": "Door-Passage-Single-Vision_Lite",
+          "type": "30\" x 80\"",
+          "category": "Doors"
+        },
+        {
+          "id": 459549,
+          "family": "Door-Passage-Single-Vision_Lite",
+          "type": "30\" x 84\"",
+          "category": "Doors"
+        },
+        {
+          "id": 459551,
+          "family": "Door-Passage-Single-Vision_Lite",
+          "type": "36\" x 80\"",
+          "category": "Doors"
+        },
+        {
+          "id": 459553,
+          "family": "Door-Passage-Single-Vision_Lite",
+          "type": "36\" x 84\"",
+          "category": "Doors"
+        },
+        {
+          "id": 464646,
+          "family": "Door-Exterior-Single-Two_Lite",
+          "type": "36\" x 80\"",
+          "category": "Doors"
+        },
+        {
+          "id": 464648,
+          "family": "Door-Exterior-Single-Two_Lite",
+          "type": "36\" x 84\"",
+          "category": "Doors"
+        },
+        {
+          "id": 464650,
+          "family": "Door-Exterior-Single-Two_Lite",
+          "type": "36\" x 94\"",
+          "category": "Doors"
+        },
+        {
+          "id": 464652,
+          "family": "Door-Exterior-Single-Two_Lite",
+          "type": "36\" x 96\"",
+          "category": "Doors"
+        }
+      ],
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_list_types",
+    "args": {
+      "category": "Windows"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.03,
+    "result": {
+      "count": 14,
+      "types": [
+        {
+          "id": 341490,
+          "family": "Window-Double-Hung",
+          "type": "24\" x 42\"",
+          "category": "Windows"
+        },
+        {
+          "id": 341492,
+          "family": "Window-Double-Hung",
+          "type": "26\" x 42\"",
+          "category": "Windows"
+        },
+        {
+          "id": 341494,
+          "family": "Window-Double-Hung",
+          "type": "28\" x 46\"",
+          "category": "Windows"
+        },
+        {
+          "id": 341496,
+          "family": "Window-Double-Hung",
+          "type": "30\" x 46\"",
+          "category": "Windows"
+        },
+        {
+          "id": 346383,
+          "family": "Window-Casement-Double",
+          "type": "34\" x 36\"",
+          "category": "Windows"
+        },
+        {
+          "id": 346385,
+          "family": "Window-Casement-Double",
+          "type": "41\" x 53\"",
+          "category": "Windows"
+        },
+        {
+          "id": 346387,
+          "family": "Window-Casement-Double",
+          "type": "48\" x 60\"",
+          "category": "Windows"
+        },
+        {
+          "id": 346389,
+          "family": "Window-Casement-Double",
+          "type": "57\" x 72\"",
+          "category": "Windows"
+        },
+        {
+          "id": 479439,
+          "family": "Window-Fixed",
+          "type": "24\" x 36\"",
+          "category": "Windows"
+        },
+        {
+          "id": 479441,
+          "family": "Window-Fixed",
+          "type": "24\" x 60\"",
+          "category": "Windows"
+        },
+        {
+          "id": 479443,
+          "family": "Window-Fixed",
+          "type": "29\" x 36\"",
+          "category": "Windows"
+        },
+        {
+          "id": 479445,
+          "family": "Window-Fixed",
+          "type": "29\" x 65\"",
+          "category": "Windows"
+        },
+        {
+          "id": 479447,
+          "family": "Window-Fixed",
+          "type": "36\" x 48\"",
+          "category": "Windows"
+        },
+        {
+          "id": 479449,
+          "family": "Window-Fixed",
+          "type": "36\" x 65\"",
+          "category": "Windows"
+        }
+      ],
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_place_family",
+    "args": {
+      "point": [
+        3,
+        0
+      ],
+      "type": "387954",
+      "level": "L1"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.9,
+    "result": {
+      "created": [
+        {
+          "id": 1240536,
+          "name": "30\" x 80\"",
+          "category": "Doors",
+          "type": "30\" x 80\"",
+          "type_id": 387954,
+          "family": "Door-Passage-Single-Flush",
+          "level": "L1",
+          "location": {
+            "point": [
+              0,
+              0.00635,
+              0
+            ]
+          }
+        }
+      ],
+      "count": 1,
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_place_family",
+    "args": {
+      "point": [
+        8,
+        8
+      ],
+      "type": "341490",
+      "level": "L1",
+      "sill_height": 0.9
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 2.14,
+    "result": {
+      "created": [
+        {
+          "id": 1240538,
+          "name": "24\" x 42\"",
+          "category": "Windows",
+          "type": "24\" x 42\"",
+          "type_id": 341490,
+          "family": "Window-Double-Hung",
+          "level": "L1",
+          "location": {
+            "point": [
+              8,
+              8,
+              0
+            ]
+          }
+        }
+      ],
+      "count": 1,
+      "units": "m",
+      "revit_warnings": [
+        "Elements have duplicate \"Type Mark\" values."
+      ]
+    }
+  },
+  {
+    "tool": "revit_create_room",
+    "args": {
+      "point": [
+        3,
+        4
+      ],
+      "name": "Living",
+      "number": "101",
+      "level": "L1"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.25,
+    "result": {
+      "created": [
+        {
+          "id": 1240553,
+          "name": "Living 101",
+          "category": "Rooms",
+          "level": "L1",
+          "location": {
+            "point": [
+              3,
+              4,
+              0
+            ]
+          }
+        }
+      ],
+      "count": 1,
+      "area_m2": 44.555,
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_create_room",
+    "args": {
+      "point": [
+        8,
+        4
+      ],
+      "name": "Bedroom",
+      "number": "102",
+      "level": "L1"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.19,
+    "result": {
+      "created": [
+        {
+          "id": 1240555,
+          "name": "Bedroom 102",
+          "category": "Rooms",
+          "level": "L1",
+          "location": {
+            "point": [
+              8,
+              4,
+              0
+            ]
+          }
+        }
+      ],
+      "count": 1,
+      "area_m2": 29.135,
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_set_parameter",
+    "args": {
+      "ids": [
+        1240498
+      ],
+      "name": "Comments",
+      "value": "Created by AE Bridge E2E"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.25,
+    "result": {
+      "updated": [
+        {
+          "id": 1240498,
+          "value": "Created by AE Bridge E2E"
+        }
+      ],
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_get_elements",
+    "args": {
+      "ids": [
+        1240498
+      ]
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.12,
+    "result": {
+      "elements": [
+        {
+          "id": 1240498,
+          "name": "E2E Exterior 300",
+          "category": "Walls",
+          "type": "E2E Exterior 300",
+          "type_id": 1240484,
+          "level": "L1",
+          "location": {
+            "start": [
+              0,
+              0,
+              0
+            ],
+            "end": [
+              10,
+              0,
+              0
+            ],
+            "length": 10
+          },
+          "parameters": {
+            "Image": -1,
+            "Category": -2000011,
+            "Cross-Section": 1,
+            "IFC Predefined Type": null,
+            "Export to IFC As": null,
+            "Export to IFC": 0,
+            "IfcGUID": "31sM0ZKqr63wf7H12M_lcz",
+            "Design Option": -1,
+            "Base Extension Distance": "0' - 0\"",
+            "Top Extension Distance": "0' - 0\"",
+            "Volume": "349.97 CF",
+            "Area": "368 SF",
+            "Phase Demolished": -1,
+            "Phase Created": 118390,
+            "Comments": "Created by AE Bridge E2E",
+            "Length": "32' - 9 11/16\"",
+            "Family and Type": 1240484,
+            "Family": 1240484,
+            "Type": 1240484,
+            "Family Name": null,
+            "Type Name": null,
+            "Type Id": 1240484,
+            "Related to Mass": 0,
+            "Structural": 0,
+            "Mark": null,
+            "Location Line": 0,
+            "Structural Usage": 0,
+            "Base is Attached": 0,
+            "Top is Attached": 0,
+            "Top Offset": "0' - 0\"",
+            "Base Offset": "0' - 0\"",
+            "Base Constraint": 30,
+            "Unconnected Height": "11' - 5 25/32\"",
+            "Top Constraint": -1,
+            "Room Bounding": 1
+          },
+          "bounding_box": {
+            "min": [
+              -0.145,
+              -0.145,
+              0
+            ],
+            "max": [
+              10.145,
+              0.145,
+              3.5
+            ]
+          }
+        }
+      ],
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_query_elements",
+    "args": {
+      "category": "Walls"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.04,
+    "result": {
+      "total": 5,
+      "offset": 0,
+      "returned": 5,
+      "elements": [
+        {
+          "id": 1240498,
+          "name": "E2E Exterior 300",
+          "category": "Walls",
+          "type": "E2E Exterior 300",
+          "type_id": 1240484,
+          "level": "L1",
+          "location": {
+            "start": [
+              0,
+              0,
+              0
+            ],
+            "end": [
+              10,
+              0,
+              0
+            ],
+            "length": 10
+          }
+        },
+        {
+          "id": 1240499,
+          "name": "E2E Exterior 300",
+          "category": "Walls",
+          "type": "E2E Exterior 300",
+          "type_id": 1240484,
+          "level": "L1",
+          "location": {
+            "start": [
+              10,
+              0,
+              0
+            ],
+            "end": [
+              10,
+              8,
+              0
+            ],
+            "length": 8
+          }
+        },
+        {
+          "id": 1240500,
+          "name": "E2E Exterior 300",
+          "category": "Walls",
+          "type": "E2E Exterior 300",
+          "type_id": 1240484,
+          "level": "L1",
+          "location": {
+            "start": [
+              10,
+              8,
+              0
+            ],
+            "end": [
+              0,
+              8,
+              0
+            ],
+            "length": 10
+          }
+        },
+        {
+          "id": 1240501,
+          "name": "E2E Exterior 300",
+          "category": "Walls",
+          "type": "E2E Exterior 300",
+          "type_id": 1240484,
+          "level": "L1",
+          "location": {
+            "start": [
+              0,
+              8,
+              0
+            ],
+            "end": [
+              0,
+              0,
+              0
+            ],
+            "length": 8
+          }
+        },
+        {
+          "id": 1240502,
+          "name": "Generic - 6\"",
+          "category": "Walls",
+          "type": "Generic - 6\"",
+          "type_id": 441445,
+          "level": "L1",
+          "location": {
+            "start": [
+              6,
+              0,
+              0
+            ],
+            "end": [
+              6,
+              8,
+              0
+            ],
+            "length": 8
+          }
+        }
+      ],
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_query_elements",
+    "args": {
+      "category": "Grids"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.06,
+    "result": {
+      "total": 0,
+      "offset": 0,
+      "returned": 0,
+      "elements": [],
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_batch",
+    "args": {
+      "operations": [
+        {
+          "method": "grid.create",
+          "params": {
+            "start": [
+              0,
+              -3
+            ],
+            "end": [
+              10,
+              -3
+            ],
+            "name": "E2E-A"
+          }
+        },
+        {
+          "method": "wall.create",
+          "params": {
+            "points": [
+              [
+                0,
+                20
+              ],
+              [
+                5,
+                20
+              ]
+            ],
+            "level": "NO SUCH LEVEL"
+          }
+        }
+      ]
+    },
+    "ok": true,
+    "is_error": true,
+    "seconds": 0.13,
+    "result": "Error executing tool revit_batch: not_found: Batch rolled back at operation 1: Level 'NO SUCH LEVEL' not found. Levels: L1, E2E Roof Level, L2"
+  },
+  {
+    "tool": "revit_query_elements",
+    "args": {
+      "category": "Grids"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.21,
+    "result": {
+      "total": 0,
+      "offset": 0,
+      "returned": 0,
+      "elements": [],
+      "units": "m"
+    }
+  },
+  {
+    "tool": "check:batch_rollback",
+    "ok": true,
+    "result": {
+      "before": 0,
+      "after": 0
+    }
+  },
+  {
+    "tool": "revit_batch",
+    "args": {
+      "operations": [
+        {
+          "method": "grid.create",
+          "params": {
+            "start": [
+              0,
+              -3
+            ],
+            "end": [
+              10,
+              -3
+            ],
+            "name": "E2E-A"
+          }
+        },
+        {
+          "method": "grid.create",
+          "params": {
+            "start": [
+              0,
+              -3
+            ],
+            "end": [
+              0,
+              11
+            ],
+            "name": "E2E-1"
+          }
+        }
+      ]
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.11,
+    "result": {
+      "completed": 2,
+      "results": [
+        {
+          "created": [
+            {
+              "id": 1240557,
+              "name": "E2E-A",
+              "category": "Grids",
+              "type": "1/4\" Bubble",
+              "type_id": 228
+            }
+          ],
+          "count": 1,
+          "units": "m"
+        },
+        {
+          "created": [
+            {
+              "id": 1240558,
+              "name": "E2E-1",
+              "category": "Grids",
+              "type": "1/4\" Bubble",
+              "type_id": 228
+            }
+          ],
+          "count": 1,
+          "units": "m"
+        }
+      ],
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_create_view",
+    "args": {
+      "kind": "section",
+      "start": [
+        -1,
+        4
+      ],
+      "end": [
+        11,
+        4
+      ],
+      "name": "E2E Section"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.22,
+    "result": {
+      "id": 1240560,
+      "name": "E2E Section",
+      "type": "Section",
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_create_view",
+    "args": {
+      "kind": "3d",
+      "name": "E2E 3D"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.38,
+    "result": {
+      "id": 1240570,
+      "name": "E2E 3D",
+      "type": "ThreeD",
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_create_sheet",
+    "args": {
+      "number": "E2E-01",
+      "name": "AE Bridge Test"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.26,
+    "result": {
+      "id": 1240579,
+      "name": "AE Bridge Test",
+      "type": "DrawingSheet",
+      "sheet_number": "E2E-01",
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_place_view_on_sheet",
+    "args": {
+      "sheet_id": 1240579,
+      "view_id": 1240560,
+      "point": [
+        0.3,
+        0.2
+      ]
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.43,
+    "result": {
+      "id": 1240593,
+      "kind": "viewport",
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_create_schedule",
+    "args": {
+      "category": "Walls",
+      "fields": [
+        "Family and Type",
+        "Length",
+        "Area"
+      ],
+      "name": "E2E Wall Schedule"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.23,
+    "result": {
+      "id": 1240594,
+      "name": "E2E Wall Schedule",
+      "type": "Schedule",
+      "fields": [
+        "Family and Type",
+        "Length",
+        "Area"
+      ],
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_list_rooms",
+    "args": null,
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.1,
+    "result": {
+      "count": 2,
+      "rooms": [
+        {
+          "id": 1240553,
+          "number": "101",
+          "name": "Living",
+          "level": "L1",
+          "area_m2": 44.555,
+          "placed": true,
+          "enclosed": true
+        },
+        {
+          "id": 1240555,
+          "number": "102",
+          "name": "Bedroom",
+          "level": "L1",
+          "area_m2": 29.135,
+          "placed": true,
+          "enclosed": true
+        }
+      ],
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_quantity_takeoff",
+    "args": null,
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.13,
+    "result": {
+      "quantity_units": "m, m2, m3",
+      "categories": [
+        {
+          "category": "Walls",
+          "rows": [
+            {
+              "type": "E2E Exterior 300",
+              "count": 4,
+              "length": 36,
+              "area": 123.507,
+              "volume": 35.817
+            },
+            {
+              "type": "Generic - 6\"",
+              "count": 1,
+              "length": 8,
+              "area": 26.985,
+              "volume": 4.113
+            }
+          ]
+        },
+        {
+          "category": "Floors",
+          "rows": [
+            {
+              "type": "Generic - 12\"",
+              "count": 1,
+              "length": 0,
+              "area": 80,
+              "volume": 24.384
+            }
+          ]
+        },
+        {
+          "category": "Roofs",
+          "rows": [
+            {
+              "type": "Generic - 9\"",
+              "count": 1,
+              "length": 0,
+              "area": 109.234,
+              "volume": 24.971
+            }
+          ]
+        },
+        {
+          "category": "Doors",
+          "rows": [
+            {
+              "type": "Door-Passage-Single-Flush : 30\" x 80\"",
+              "count": 1,
+              "length": 0,
+              "area": 4.822,
+              "volume": 0.115
+            }
+          ]
+        },
+        {
+          "category": "Windows",
+          "rows": [
+            {
+              "type": "Window-Double-Hung : 24\" x 42\"",
+              "count": 1,
+              "length": 0,
+              "area": 2.338,
+              "volume": 0.037
+            }
+          ]
+        },
+        {
+          "category": "Rooms",
+          "rows": [
+            {
+              "type": "Bedroom",
+              "count": 1,
+              "length": 0,
+              "area": 29.135,
+              "volume": 71.042
+            },
+            {
+              "type": "Living",
+              "count": 1,
+              "length": 0,
+              "area": 44.555,
+              "volume": 108.642
+            }
+          ]
+        }
+      ],
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_audit_model",
+    "args": null,
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.7,
+    "result": {
+      "document": "AE-Bridge-E2E-2",
+      "file_size_mb": 36.55,
+      "element_count": 6057,
+      "warnings_total": 1,
+      "warnings_top": [
+        {
+          "count": 1,
+          "message": "Elements have duplicate \"Type Mark\" values.",
+          "example_ids": [
+            221,
+            1240484
+          ]
+        }
+      ],
+      "rooms": {
+        "total": 2,
+        "unplaced": 0,
+        "not_enclosed": 0
+      },
+      "in_place_families": 0,
+      "cad_imports": 0,
+      "cad_links": 0,
+      "revit_links": 0,
+      "groups": 0,
+      "views_not_on_sheets": 14,
+      "purgeable_elements": 1150,
+      "issues": [
+        {
+          "severity": "medium",
+          "message": "1 Revit warnings in the model."
+        },
+        {
+          "severity": "low",
+          "message": "1150 purgeable unused elements."
+        }
+      ],
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_export",
+    "args": {
+      "format": "png",
+      "view_ids": [
+        1240570
+      ],
+      "name": "e2e-3d"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.84,
+    "result": {
+      "files": [
+        "%USERPROFILE%\\Documents\\AE-Bridge\\images\\e2e-3d - 3D View - E2E 3D.png"
+      ],
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_export",
+    "args": {
+      "format": "dwg",
+      "view_ids": [
+        1240579
+      ],
+      "name": "e2e-sheet"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 1.27,
+    "result": {
+      "files": [
+        "%USERPROFILE%\\Documents\\AE-Bridge\\dwg\\AE-Bridge-E2E-2-autodesk-logo-black-692429.tif",
+        "%USERPROFILE%\\Documents\\AE-Bridge\\dwg\\e2e-sheet.dwg",
+        "%USERPROFILE%\\Documents\\AE-Bridge\\dwg\\e2e-sheet.pcp"
+      ],
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_export",
+    "args": {
+      "format": "ifc",
+      "name": "e2e-model"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 4.54,
+    "result": {
+      "files": [
+        "%USERPROFILE%\\Documents\\AE-Bridge\\ifc\\e2e-model.ifc"
+      ],
+      "units": "m"
+    }
+  },
+  {
+    "tool": "revit_export",
+    "args": {
+      "format": "png",
+      "folder": "C:\\Windows\\Temp"
+    },
+    "ok": true,
+    "is_error": true,
+    "seconds": 0.01,
+    "result": "Error executing tool revit_export: Writing to 'C:\\Windows\\Temp' is not allowed. Allowed folders: %USERPROFILE%\\Documents\\AE-Bridge. The user can add one with: ae-bridge allow-folder <path>"
+  },
+  {
+    "tool": "revit_delete_elements",
+    "args": {
+      "ids": [
+        1240501
+      ]
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.12,
+    "result": {
+      "status": "approval_required",
+      "message": "About to delete 1 element(s) (dependent elements such as hosted doors are deleted too). Ask the user to confirm. If they agree, call again with approval_code.",
+      "approval_code": "FC3538",
+      "expires_in_seconds": 300,
+      "preview": [
+        {
+          "id": 1240501,
+          "category": "Walls",
+          "family": null,
+          "type": "E2E Exterior 300",
+          "level": "L1",
+          "error": null
+        }
+      ]
+    }
+  },
+  {
+    "tool": "revit_delete_elements",
+    "args": {
+      "ids": [
+        1240501
+      ],
+      "approval_code": "FC3538"
+    },
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.19,
+    "result": {
+      "requested": 1,
+      "deleted_total_including_dependents": 2,
+      "units": "m",
+      "revit_warnings": [
+        "Room is not in a properly enclosed region"
+      ]
+    }
+  },
+  {
+    "tool": "revit_backup_document",
+    "args": null,
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.16,
+    "result": {
+      "backup": "%USERPROFILE%\\Documents\\AE-Bridge\\backups\\AE-Bridge-E2E-2-20261209-103329.rvt",
+      "source": "%USERPROFILE%\\Documents\\AE-Bridge\\projects\\AE-Bridge-E2E-2.rvt",
+      "note": "Unsaved changes in Revit are NOT in this backup."
+    }
+  },
+  {
+    "tool": "revit_undo",
+    "args": null,
+    "ok": true,
+    "is_error": false,
+    "seconds": 0.06,
+    "result": {
+      "posted": true,
+      "note": "Revit runs Undo right after this request returns (one step).",
+      "units": "m"
+    }
+  }
+]

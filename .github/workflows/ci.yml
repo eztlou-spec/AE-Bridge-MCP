@@ -1,0 +1,26 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv --python ${{ matrix.python }}
+      - run: uv pip install -e ".[http,dev]"
+      - run: .venv\Scripts\python -m pytest -q
+      - name: Build wheel (checks packaging incl. prebuilt Revit bridge)
+        run: uv build
+      - name: Wheel contains the Revit add-in
+        shell: pwsh
+        run: |
+          $whl = Get-ChildItem dist\*.whl | Select-Object -First 1
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $names = [IO.Compression.ZipFile]::OpenRead($whl.FullName).Entries.FullName
+          if (-not ($names -match '_bridges/revit/dist/2026/AEBridge.Revit.dll')) { throw "Revit bridge DLL missing from wheel" }

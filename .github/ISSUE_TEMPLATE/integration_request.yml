@@ -1,0 +1,19 @@
+name: Integration request
+description: Ask for support of another application or AI client
+labels: [integration]
+body:
+  - type: input
+    id: app
+    attributes:
+      label: Application / client and version
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: Official API or automation method (link)
+      description: AE Bridge only integrates through officially supported APIs.
+  - type: textarea
+    id: use
+    attributes:
+      label: What would you like the AI to do in it?

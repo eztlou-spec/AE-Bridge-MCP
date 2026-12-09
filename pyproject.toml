@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ae-bridge-mcp"
+version = "0.1.0"
+description = "AE Bridge MCP - connect AI assistants to Revit and other design & engineering applications. Connect. Design. Automate."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+authors = [{ name = "Ahmed Eztlou" }]
+requires-python = ">=3.11"
+keywords = ["mcp", "revit", "autodesk", "bim", "architecture", "ai"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: Microsoft :: Windows",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = [
+  "mcp>=1.9",
+]
+
+[project.optional-dependencies]
+http = ["uvicorn>=0.30", "starlette>=0.37"]
+dev = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://ahmedeztlou.com"
+Repository = "https://github.com/eztlou-spec/AE-Bridge-MCP"
+Issues = "https://github.com/eztlou-spec/AE-Bridge-MCP/issues"
+Changelog = "https://github.com/eztlou-spec/AE-Bridge-MCP/blob/main/CHANGELOG.md"
+
+[project.scripts]
+ae-bridge = "ae_bridge.cli.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ae_bridge"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"bridges/revit/src" = "ae_bridge/_bridges/revit/src"
+"bridges/revit/dist" = "ae_bridge/_bridges/revit/dist"
+
+[tool.hatch.build.targets.sdist]
+exclude = ["**/bin", "**/obj", "**/.venv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

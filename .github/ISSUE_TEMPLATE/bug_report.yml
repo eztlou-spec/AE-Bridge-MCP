@@ -1,0 +1,27 @@
+name: Bug report
+description: Something does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you ask the AI to do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `ae-bridge doctor`
+      description: Remove anything private (user names, project paths) before pasting.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: Application and version (e.g. Revit 2026.0.4)
+  - type: input
+    id: client
+    attributes:
+      label: AI client (e.g. Claude Desktop, Codex)
