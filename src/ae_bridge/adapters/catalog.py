@@ -32,9 +32,9 @@ class AppSpec:
 APPS: list[AppSpec] = [
     AppSpec("revit", "Revit", "Autodesk", "BIM", r"^(Autodesk )?Revit (20\d\d)$",
             status="tested", api="Revit .NET API (C# add-in, ExternalEvent)",
-            bridge_versions=("2025", "2026"),
-            notes="Tested live on Revit 2026 (docs/test-report.md). 2025 uses the same code but is unverified; "
-                  "2023/2024 need a net48 build (not yet produced)."),
+            bridge_versions=("2023", "2024", "2025", "2026"),
+            notes="Tested live on Revit 2026 (docs/test-report.md). 2023/2024 (net48) and 2025 (net8) builds compile "
+                  "against the official API reference assemblies but have not been run live."),
     AppSpec("autocad", "AutoCAD", "Autodesk", "CAD", r"^AutoCAD (20\d\d)( - English)?$", status="experimental",
             api="AutoCAD .NET API (bundle add-in)", bridge_versions=("2025", "2026"),
             notes="Compiled against the official AutoCAD 2025 reference assemblies; not yet run in AutoCAD."),

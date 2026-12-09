@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -152,7 +152,7 @@ namespace AEBridge.Revit
                 cs.StructuralMaterialIndex = firstCore;
             }
             wt.SetCompoundStructure(cs);
-            return new JsonObject { ["id"] = wt.Id.Value, ["name"] = wt.Name, ["width"] = c.Out(wt.Width), ["layers"] = list.Count };
+            return new JsonObject { ["id"] = wt.Id.Val(), ["name"] = wt.Name, ["width"] = c.Out(wt.Width), ["layers"] = list.Count };
         });
 
         private static CurveLoop Loop(Ctx c, List<XYZ> pts, double z)
@@ -217,13 +217,13 @@ namespace AEBridge.Revit
         private static JsonObject FamilyPlace(Ctx c) => c.Tx("Place family", () =>
         {
             BuiltInCategory? bic = null;
-            if (c.Has("category")) bic = (BuiltInCategory)c.Cat(c.Req("category")).Id.Value;
+            if (c.Has("category")) bic = (BuiltInCategory)c.Cat(c.Req("category")).Id.Val();
             var sym = c.FindType<FamilySymbol>(c.Str("type"), bic);
             if (!sym.IsActive) { sym.Activate(); c.Doc.Regenerate(); }
             var level = c.GetLevel();
             var p = c.ReqPt("point");
             var pt = new XYZ(p.X, p.Y, level.Elevation + p.Z);
-            var catId = sym.Category.Id.Value;
+            var catId = sym.Category.Id.Val();
             FamilyInstance fi;
             if (catId == (long)BuiltInCategory.OST_Doors || catId == (long)BuiltInCategory.OST_Windows
                 || sym.Family.FamilyPlacementType == FamilyPlacementType.OneLevelBasedHosted)
@@ -314,23 +314,23 @@ namespace AEBridge.Revit
             var seen = new HashSet<long>();
             foreach (var id in c.Ids("ids"))
             {
-                var e = c.Elem(id.Value);
+                var e = c.Elem(id.Val());
                 if (c.Str("target") == "type") e = c.Doc.GetElement(e.GetTypeId()) ?? e;
-                if (!seen.Add(e.Id.Value)) continue;
+                if (!seen.Add(e.Id.Val())) continue;
                 var p = e.LookupParameter(name)
                     ?? (Enum.TryParse<BuiltInParameter>(name, true, out var bip) ? e.get_Parameter(bip) : null)
-                    ?? throw new BridgeException("not_found", $"Element {e.Id.Value} has no parameter '{name}'.");
-                if (p.IsReadOnly) throw new BridgeException("read_only", $"Parameter '{name}' is read-only on element {e.Id.Value}.");
+                    ?? throw new BridgeException("not_found", $"Element {e.Id.Val()} has no parameter '{name}'.");
+                if (p.IsReadOnly) throw new BridgeException("read_only", $"Parameter '{name}' is read-only on element {e.Id.Val()}.");
                 bool ok = p.StorageType switch
                 {
                     StorageType.String => p.Set(val?.ToString() ?? ""),
                     StorageType.Integer => val is JsonValue jb && jb.TryGetValue<bool>(out var bv) ? p.Set(bv ? 1 : 0) : p.Set(Convert.ToInt32(val!.ToString())),
-                    StorageType.ElementId => p.Set(new ElementId(Convert.ToInt64(val!.ToString()))),
+                    StorageType.ElementId => p.Set(Compat.Id(Convert.ToInt64(val!.ToString()))),
                     StorageType.Double => SetDouble(c, p, val),
                     _ => false,
                 };
                 if (!ok) throw new BridgeException("invalid_value", $"Revit refused value '{val}' for '{name}'.");
-                done.Add(new JsonObject { ["id"] = e.Id.Value, ["value"] = p.StorageType == StorageType.Double ? p.AsValueString() : val?.ToString() });
+                done.Add(new JsonObject { ["id"] = e.Id.Val(), ["value"] = p.StorageType == StorageType.Double ? p.AsValueString() : val?.ToString() });
             }
             return new JsonObject { ["updated"] = done };
         });
@@ -355,9 +355,9 @@ namespace AEBridge.Revit
             var mat = existing ?? (Material)c.Doc.GetElement(Material.Create(c.Doc, name));
             if (c.P["color"] is JsonArray col && col.Count == 3)
                 mat.Color = new Color((byte)col[0]!.GetValue<int>(), (byte)col[1]!.GetValue<int>(), (byte)col[2]!.GetValue<int>());
-            if (c.Has("transparency")) mat.Transparency = Math.Clamp(c.Int("transparency", 0), 0, 100);
+            if (c.Has("transparency")) mat.Transparency = Compat.Clamp(c.Int("transparency", 0), 0, 100);
             if (c.Has("material_class")) mat.MaterialClass = c.Req("material_class");
-            return new JsonObject { ["id"] = mat.Id.Value, ["name"] = mat.Name, ["existed"] = existing != null };
+            return new JsonObject { ["id"] = mat.Id.Val(), ["name"] = mat.Name, ["existed"] = existing != null };
         });
 
         private static JsonObject ElementsMove(Ctx c) => c.Tx("Move elements", () =>
@@ -367,7 +367,7 @@ namespace AEBridge.Revit
             if (c.Bool("copy", false))
             {
                 var copies = ElementTransformUtils.CopyElements(c.Doc, ids, v);
-                return new JsonObject { ["copied"] = new JsonArray(copies.Select(i => (JsonNode?)i.Value).ToArray()) };
+                return new JsonObject { ["copied"] = new JsonArray(copies.Select(i => (JsonNode?)i.Val()).ToArray()) };
             }
             ElementTransformUtils.MoveElements(c.Doc, ids, v);
             return new JsonObject { ["moved"] = ids.Count };
@@ -385,7 +385,7 @@ namespace AEBridge.Revit
             new FilteredElementCollector(c.Doc).OfClass(typeof(ViewFamilyType)).Cast<ViewFamilyType>().FirstOrDefault(v => v.ViewFamily == fam)
             ?? throw new BridgeException("not_found", $"No view type for {fam} in this project.");
 
-        private static JsonObject ViewOut(View v) => new JsonObject { ["id"] = v.Id.Value, ["name"] = v.Name, ["type"] = v.ViewType.ToString() };
+        private static JsonObject ViewOut(View v) => new JsonObject { ["id"] = v.Id.Val(), ["name"] = v.Name, ["type"] = v.ViewType.ToString() };
 
         private static JsonObject ViewCreatePlan(Ctx c) => c.Tx("Create plan view", () =>
         {
@@ -438,18 +438,18 @@ namespace AEBridge.Revit
 
         private static JsonObject SheetAddView(Ctx c) => c.Tx("Place view on sheet", () =>
         {
-            var sheetId = new ElementId((long)c.ReqNum("sheet_id"));
-            var viewId = new ElementId((long)c.ReqNum("view_id"));
+            var sheetId = Compat.Id((long)c.ReqNum("sheet_id"));
+            var viewId = Compat.Id((long)c.ReqNum("view_id"));
             var p = c.Has("point") ? c.ReqPt("point") : XYZ.Zero; // sheet coordinates
             if (c.Doc.GetElement(viewId) is ViewSchedule)
             {
                 var si = ScheduleSheetInstance.Create(c.Doc, sheetId, viewId, p);
-                return new JsonObject { ["id"] = si.Id.Value, ["kind"] = "schedule" };
+                return new JsonObject { ["id"] = si.Id.Val(), ["kind"] = "schedule" };
             }
             if (!Viewport.CanAddViewToSheet(c.Doc, sheetId, viewId))
                 throw new BridgeException("not_allowed", "This view cannot be placed on that sheet (already placed elsewhere, or not printable).");
             var vp = Viewport.Create(c.Doc, sheetId, viewId, p);
-            return new JsonObject { ["id"] = vp.Id.Value, ["kind"] = "viewport" };
+            return new JsonObject { ["id"] = vp.Id.Val(), ["kind"] = "viewport" };
         });
 
         private static JsonObject ScheduleCreate(Ctx c) => c.Tx("Create schedule", () =>

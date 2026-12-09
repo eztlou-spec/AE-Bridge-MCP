@@ -11,3 +11,4 @@ e2e-results.json
 # Prebuilt bridge binaries ARE committed on purpose (students have no .NET SDK):
 !bridges/revit/dist/
 !bridges/autocad/dist/
+e2e-detail-results.json

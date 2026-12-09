@@ -15,7 +15,8 @@ from ..security.token import get_token
 
 APP = "revit"
 ADDIN_ID = "6E2C1B7A-4E0B-4C61-9A43-AEB12D6E0001"
-SUPPORTED = ("2025", "2026")  # net8 builds. 2023/2024 (net48) not produced yet.
+SUPPORTED = ("2023", "2024", "2025", "2026")  # 2025/2026: net8; 2023/2024: net48 (+ System.Text.Json beside it)
+LIVE_TESTED = ("2026",)
 
 
 # ----------------------------------------------------------------- runtime calls
@@ -144,17 +145,18 @@ def install(version: str) -> InstallResult:
     target_dir.mkdir(parents=True, exist_ok=True)
     target = target_dir / "AEBridge.Revit.dll"
     try:
-        shutil.copy2(dll, target)
-        pdb = dll.with_suffix(".pdb")
-        if pdb.exists():
-            shutil.copy2(pdb, target_dir / pdb.name)
+        # The add-in plus any runtime libraries it needs (net48 builds ship System.Text.Json etc.).
+        for f in dll.parent.iterdir():
+            if f.suffix.lower() in (".dll", ".pdb") and (f.name.startswith("AEBridge.") or version < "2025"):
+                shutil.copy2(f, target_dir / f.name)
     except PermissionError:
         return InstallResult(version, False, "The add-in file is in use. Close Revit and run the command again.")
     manifest = addins_root() / version / "AEBridge.addin"
     manifest.write_text(MANIFEST.format(assembly=str(target), addin_id=ADDIN_ID), encoding="utf-8")
     get_token(create=True)
     running = revit_running()
-    return InstallResult(version, True, f"Installed to {target_dir}", restart_required=running)
+    note = "" if version in LIVE_TESTED else " [not yet verified live on this Revit version]"
+    return InstallResult(version, True, f"Installed to {target_dir}{note}", restart_required=running)
 
 
 def uninstall(version: str) -> InstallResult:

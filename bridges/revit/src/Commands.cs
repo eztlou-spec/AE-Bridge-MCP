@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -52,6 +52,13 @@ namespace AEBridge.Revit
             ["sheet.create"] = SheetCreate,
             ["sheet.add_view"] = SheetAddView,
             ["schedule.create"] = ScheduleCreate,
+            ["stairs.create"] = StairsCreate,
+            ["railing.create"] = RailingCreate,
+            ["opening.create"] = OpeningCreate,
+            ["tag.create"] = TagCreate,
+            ["dimension.create"] = DimensionCreate,
+            ["pipe.create"] = PipeCreate,
+            ["duct.create"] = DuctCreate,
             ["batch"] = Batch,
             ["undo"] = Undo,
             // export
@@ -122,7 +129,7 @@ namespace AEBridge.Revit
                 ["display_length_unit"] = LabelUtils.GetLabelForUnit(lenUnit),
                 ["levels"] = new FilteredElementCollector(d).OfClass(typeof(Level)).GetElementCount(),
                 ["element_count"] = new FilteredElementCollector(d).WhereElementIsNotElementType().GetElementCount(),
-                ["active_view"] = view == null ? null : new JsonObject { ["id"] = view.Id.Value, ["name"] = view.Name, ["type"] = view.ViewType.ToString() },
+                ["active_view"] = view == null ? null : new JsonObject { ["id"] = view.Id.Val(), ["name"] = view.Name, ["type"] = view.ViewType.ToString() },
             };
         }
 
@@ -138,7 +145,7 @@ namespace AEBridge.Revit
         private static JsonObject ElementsQuery(Ctx c)
         {
             FilteredElementCollector col = c.Has("view_id")
-                ? new FilteredElementCollector(c.Doc, new ElementId((long)c.ReqNum("view_id")))
+                ? new FilteredElementCollector(c.Doc, Compat.Id((long)c.ReqNum("view_id")))
                 : new FilteredElementCollector(c.Doc);
             col = col.WhereElementIsNotElementType();
             if (c.Has("category")) col = col.OfCategoryId(c.Cat(c.Req("category")).Id);
@@ -154,7 +161,7 @@ namespace AEBridge.Revit
                                  || (c.Doc.GetElement(e.GetTypeId())?.Name ?? "").IndexOf(nameContains, StringComparison.OrdinalIgnoreCase) >= 0);
             var list = q.ToList();
             int offset = Math.Max(0, c.Int("offset", 0));
-            int limit = Math.Clamp(c.Int("limit", 100), 1, 2000);
+            int limit = Compat.Clamp(c.Int("limit", 100), 1, 2000);
             var arr = new JsonArray();
             foreach (var e in list.Skip(offset).Take(limit)) arr.Add(c.ElemJson(e));
             return new JsonObject { ["total"] = list.Count, ["offset"] = offset, ["returned"] = arr.Count, ["elements"] = arr };
@@ -167,7 +174,7 @@ namespace AEBridge.Revit
             foreach (var id in c.Ids("ids").Take(200))
             {
                 var e = c.Doc.GetElement(id);
-                if (e == null) { arr.Add(new JsonObject { ["id"] = id.Value, ["error"] = "not found" }); continue; }
+                if (e == null) { arr.Add(new JsonObject { ["id"] = id.Val(), ["error"] = "not found" }); continue; }
                 var o = c.ElemJson(e);
                 o["parameters"] = Params(c, e);
                 if (withType && c.Doc.GetElement(e.GetTypeId()) is Element t) o["type_parameters"] = Params(c, t);
@@ -184,16 +191,16 @@ namespace AEBridge.Revit
             foreach (Parameter p in e.Parameters)
             {
                 var name = p.Definition?.Name;
-                if (string.IsNullOrEmpty(name) || o.ContainsKey(name)) continue;
+                if (string.IsNullOrEmpty(name) || o.ContainsKey(name!)) continue;
                 JsonNode? val = p.StorageType switch
                 {
                     StorageType.String => p.AsString(),
                     StorageType.Integer => p.AsInteger(),
-                    StorageType.ElementId => p.AsElementId().Value,
+                    StorageType.ElementId => p.AsElementId().Val(),
                     StorageType.Double => p.AsValueString() ?? p.AsDouble().ToString(),
                     _ => null,
                 };
-                o[name] = val;
+                o[name!] = val;
             }
             return o;
         }
@@ -203,11 +210,11 @@ namespace AEBridge.Revit
             var col = new FilteredElementCollector(c.Doc).WhereElementIsElementType();
             if (c.Has("category")) col = col.OfCategoryId(c.Cat(c.Req("category")).Id);
             var arr = new JsonArray();
-            foreach (var t in col.Cast<ElementType>().Take(Math.Clamp(c.Int("limit", 300), 1, 2000)))
+            foreach (var t in col.Cast<ElementType>().Take(Compat.Clamp(c.Int("limit", 300), 1, 2000)))
             {
                 arr.Add(new JsonObject
                 {
-                    ["id"] = t.Id.Value,
+                    ["id"] = t.Id.Val(),
                     ["family"] = t is FamilySymbol fs ? fs.FamilyName : t.FamilyName,
                     ["type"] = t.Name,
                     ["category"] = t.Category?.Name,
@@ -220,7 +227,7 @@ namespace AEBridge.Revit
         {
             var arr = new JsonArray();
             foreach (var l in new FilteredElementCollector(c.Doc).OfClass(typeof(Level)).Cast<Level>().OrderBy(l => l.Elevation))
-                arr.Add(new JsonObject { ["id"] = l.Id.Value, ["name"] = l.Name, ["elevation"] = c.Out(l.Elevation) });
+                arr.Add(new JsonObject { ["id"] = l.Id.Val(), ["name"] = l.Name, ["elevation"] = c.Out(l.Elevation) });
             return new JsonObject { ["levels"] = arr };
         }
 
@@ -232,7 +239,7 @@ namespace AEBridge.Revit
             {
                 if (v.IsTemplate) continue;
                 if (!string.IsNullOrEmpty(kind) && !v.ViewType.ToString().Equals(kind, StringComparison.OrdinalIgnoreCase)) continue;
-                var o = new JsonObject { ["id"] = v.Id.Value, ["name"] = v.Name, ["type"] = v.ViewType.ToString() };
+                var o = new JsonObject { ["id"] = v.Id.Val(), ["name"] = v.Name, ["type"] = v.ViewType.ToString() };
                 if (v is ViewSheet s) o["sheet_number"] = s.SheetNumber;
                 arr.Add(o);
             }
@@ -246,7 +253,7 @@ namespace AEBridge.Revit
             {
                 arr.Add(new JsonObject
                 {
-                    ["id"] = r.Id.Value,
+                    ["id"] = r.Id.Val(),
                     ["number"] = r.Number,
                     ["name"] = r.get_Parameter(BuiltInParameter.ROOM_NAME)?.AsString(),
                     ["level"] = r.Level?.Name,
@@ -267,7 +274,7 @@ namespace AEBridge.Revit
                 if (!string.IsNullOrEmpty(contains) && m.Name.IndexOf(contains, StringComparison.OrdinalIgnoreCase) < 0) continue;
                 arr.Add(new JsonObject
                 {
-                    ["id"] = m.Id.Value,
+                    ["id"] = m.Id.Val(),
                     ["name"] = m.Name,
                     ["class"] = m.MaterialClass,
                     ["color"] = m.Color.IsValid ? new JsonArray(m.Color.Red, m.Color.Green, m.Color.Blue) : null,
@@ -336,7 +343,7 @@ namespace AEBridge.Revit
             var wGroups = new JsonArray();
             foreach (var g in warnings.GroupBy(w => w.GetDescriptionText()).OrderByDescending(g => g.Count()).Take(20))
                 wGroups.Add(new JsonObject { ["count"] = g.Count(), ["message"] = g.Key,
-                    ["example_ids"] = new JsonArray(g.First().GetFailingElements().Take(5).Select(i => (JsonNode?)i.Value).ToArray()) });
+                    ["example_ids"] = new JsonArray(g.First().GetFailingElements().Take(5).Select(i => (JsonNode?)i.Val()).ToArray()) });
 
             var rooms = new FilteredElementCollector(d).OfCategory(BuiltInCategory.OST_Rooms).Cast<SpatialElement>().ToList();
             var inPlace = new FilteredElementCollector(d).OfClass(typeof(FamilyInstance)).Cast<FamilyInstance>().Count(f => f.Symbol?.Family?.IsInPlace == true);
@@ -344,7 +351,9 @@ namespace AEBridge.Revit
             var views = new FilteredElementCollector(d).OfClass(typeof(View)).Cast<View>().Where(v => !v.IsTemplate && v.CanBePrinted && !(v is ViewSheet)).ToList();
             var onSheets = new HashSet<ElementId>(new FilteredElementCollector(d).OfClass(typeof(ViewSheet)).Cast<ViewSheet>().SelectMany(s => s.GetAllPlacedViews()));
             int unused = -1;
+            #if !REVIT_INT_IDS
             try { unused = d.GetUnusedElements(new HashSet<ElementId>()).Count; } catch { }
+#endif
 
             var issues = new JsonArray();
             void Issue(string sev, string msg) => issues.Add(new JsonObject { ["severity"] = sev, ["message"] = msg });

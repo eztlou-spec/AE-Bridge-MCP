@@ -79,7 +79,7 @@ namespace AEBridge.Revit
             var opt = new ImageExportOptions
             {
                 ZoomType = ZoomFitType.FitToPage,
-                PixelSize = Math.Clamp(c.Int("pixel_size", 1600), 256, 8000),
+                PixelSize = Compat.Clamp(c.Int("pixel_size", 1600), 256, 8000),
                 FilePath = Path.Combine(folder, name),
                 FitDirection = FitDirectionType.Horizontal,
                 HLRandWFViewsFileType = ImageFileType.PNG,

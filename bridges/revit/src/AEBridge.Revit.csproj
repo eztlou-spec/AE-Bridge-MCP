@@ -2,12 +2,16 @@
   <!--
     AE Bridge for Revit. Build per Revit version:
       dotnet build -c Release -p:RevitVersion=2026
-    Revit 2025/2026 run on .NET 8 (net8.0-windows). Revit 2023/2024 need net48 (not produced yet).
+    Revit 2025/2026 run on .NET 8 (net8.0-windows); Revit 2023/2024 run on .NET Framework 4.8 (net48).
+    API references: the local Revit install when present, otherwise reference-only NuGet packages
+    (Nice3point.Revit.Api.*, build time only - nothing from them is shipped).
   -->
   <PropertyGroup>
     <RevitVersion Condition="'$(RevitVersion)' == ''">2026</RevitVersion>
     <RevitInstallDir Condition="'$(RevitInstallDir)' == ''">C:\Program Files\Autodesk\Revit $(RevitVersion)</RevitInstallDir>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework Condition="'$(RevitVersion)' &gt;= '2025'">net8.0-windows</TargetFramework>
+    <TargetFramework Condition="'$(RevitVersion)' &lt; '2025'">net48</TargetFramework>
+    <UseLocalRevit Condition="Exists('$(RevitInstallDir)\RevitAPI.dll')">true</UseLocalRevit>
     <UseWPF>false</UseWPF>
     <OutputType>Library</OutputType>
     <AssemblyName>AEBridge.Revit</AssemblyName>
@@ -23,6 +27,8 @@
     <Product>AE Bridge MCP</Product>
     <Copyright>Copyright (c) 2026 Ahmed Eztlou</Copyright>
     <DefineConstants>$(DefineConstants);REVIT$(RevitVersion)</DefineConstants>
+    <DefineConstants Condition="'$(RevitVersion)' &lt; '2024'">$(DefineConstants);REVIT_INT_IDS</DefineConstants>
+    <DefineConstants Condition="'$(RevitVersion)' &lt; '2025'">$(DefineConstants);NETFX</DefineConstants>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
     <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
     <!-- Reproducible build: no local folder names (user names) end up in the DLL/PDB. -->
@@ -31,7 +37,7 @@
     <PathMap>$(MSBuildProjectDirectory)=/_/bridges/revit/src</PathMap>
     <PathMap Condition="'$(ArtifactsPath)' != ''">$(PathMap),$([System.IO.Path]::GetFullPath('$(ArtifactsPath)'))=/_/artifacts</PathMap>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(UseLocalRevit)' == 'true'">
     <Reference Include="RevitAPI">
       <HintPath>$(RevitInstallDir)\RevitAPI.dll</HintPath>
       <Private>false</Private>
@@ -44,6 +50,15 @@
       <HintPath>$(RevitInstallDir)\RevitAPIIFC.dll</HintPath>
       <Private>false</Private>
     </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseLocalRevit)' != 'true'">
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitVersion).*" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitVersion).*" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIIFC" Version="$(RevitVersion).*" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <!-- Shipped next to the add-in (Revit loads it from the add-in folder). -->
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
   </ItemGroup>
 </Project>
 

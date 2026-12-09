@@ -83,13 +83,13 @@ namespace AEBridge.Revit
         {
             var list = new List<ElementId>();
             if (P[k] is JsonArray a)
-                foreach (var n in a) list.Add(new ElementId(n!.GetValue<long>()));
+                foreach (var n in a) list.Add(Compat.Id(n!.GetValue<long>()));
             else if (P[k] is JsonValue v && v.TryGetValue<long>(out var one))
-                list.Add(new ElementId(one));
+                list.Add(Compat.Id(one));
             return list;
         }
 
-        public Element Elem(long id) => Doc.GetElement(new ElementId(id))
+        public Element Elem(long id) => Doc.GetElement(Compat.Id(id))
             ?? throw new BridgeException("not_found", $"Element {id} does not exist in '{Doc.Title}'.");
 
         // ----- output helpers -----
@@ -100,7 +100,7 @@ namespace AEBridge.Revit
         {
             var o = new JsonObject
             {
-                ["id"] = e.Id.Value,
+                ["id"] = e.Id.Val(),
                 ["name"] = e.Name,
                 ["category"] = e.Category?.Name,
             };
@@ -108,7 +108,7 @@ namespace AEBridge.Revit
             if (typeId != ElementId.InvalidElementId && Doc.GetElement(typeId) is ElementType t)
             {
                 o["type"] = t.Name;
-                o["type_id"] = typeId.Value;
+                o["type_id"] = typeId.Val();
                 if (t is FamilySymbol fs) o["family"] = fs.FamilyName;
             }
             if (e.LevelId != ElementId.InvalidElementId && Doc.GetElement(e.LevelId) is Level lv)
@@ -158,7 +158,7 @@ namespace AEBridge.Revit
             if (levels.Count == 0) throw new BridgeException("not_found", "The project has no levels.");
             var v = Str(key);
             if (string.IsNullOrEmpty(v)) return levels[0];
-            if (long.TryParse(v, out var id) && Doc.GetElement(new ElementId(id)) is Level byId) return byId;
+            if (long.TryParse(v, out var id) && Doc.GetElement(Compat.Id(id)) is Level byId) return byId;
             return levels.FirstOrDefault(l => l.Name.Equals(v, StringComparison.OrdinalIgnoreCase))
                 ?? throw new BridgeException("not_found", $"Level '{v}' not found. Levels: {string.Join(", ", levels.Select(l => l.Name))}");
         }
@@ -173,7 +173,7 @@ namespace AEBridge.Revit
             if (string.IsNullOrWhiteSpace(key)) return all[0];
             if (long.TryParse(key, out var id))
             {
-                var t = all.FirstOrDefault(x => x.Id.Value == id);
+                var t = all.FirstOrDefault(x => x.Id.Val() == id);
                 if (t != null) return t;
             }
             string Full(T t) => t is FamilySymbol fs ? $"{fs.FamilyName} : {fs.Name}" : $"{t.FamilyName} : {t.Name}";

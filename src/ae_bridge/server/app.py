@@ -465,11 +465,84 @@ async def revit_create_schedule(category: str, fields: list[str] | None = None, 
     return await _revit("schedule.create", locals(), write=True, tool="revit_create_schedule")
 
 
+@mcp.tool(annotations=WRITE)
+async def revit_create_stairs(
+    start: Annotated[Point, Field(description="Start of the run (bottom step), on base_level")],
+    base_level: str, top_level: str,
+    direction: Annotated[Point | None, Field(description="Climbing direction [dx, dy]; default [1, 0]")] = None,
+    width: Annotated[float | None, Field(description="Run width; default 1.2 m")] = None,
+    railings: bool = True, type: str | None = None, railing_type: str | None = None,
+    units: Units = "m", document: Doc = None,
+) -> dict:
+    """Create a straight stair between two levels (riser count from the stair type rules) and add railings on both sides."""
+    return await _revit("stairs.create", locals(), write=True, tool="revit_create_stairs")
+
+
+@mcp.tool(annotations=WRITE)
+async def revit_create_railing(points: Annotated[list[Point], Field(min_length=2)], level: str | None = None,
+                               type: str | None = None, units: Units = "m", document: Doc = None) -> dict:
+    """Create a free-standing railing along a path (balconies, terraces)."""
+    return await _revit("railing.create", locals(), write=True, tool="revit_create_railing")
+
+
+@mcp.tool(annotations=WRITE)
+async def revit_create_opening(
+    kind: Literal["wall", "floor", "shaft"],
+    host_id: Annotated[int | None, Field(description="wall: the wall; floor: a floor, roof or ceiling")] = None,
+    distance: Annotated[float | None, Field(description="wall: distance from the wall start to the opening edge")] = None,
+    width: float | None = None, height: float | None = None, sill_height: float | None = None,
+    points: Annotated[list[Point] | None, Field(description="floor/shaft: closed outline")] = None,
+    base_level: str | None = None, top_level: str | None = None,
+    units: Units = "m", document: Doc = None,
+) -> dict:
+    """Cut an opening: a rectangular hole in a wall, a hole in a floor/roof/ceiling, or a vertical shaft between levels."""
+    return await _revit("opening.create", locals(), write=True, tool="revit_create_opening")
+
+
+@mcp.tool(annotations=WRITE)
+async def revit_tag(
+    target: Literal["rooms", "elements"] = "rooms",
+    ids: Annotated[list[int] | None, Field(description="elements: ids to tag (doors, windows, walls...)")] = None,
+    view_id: int | None = None, level: str | None = None, leader: bool = False, document: Doc = None,
+) -> dict:
+    """Add tags in a plan view: all untagged rooms, or specific elements (uses the loaded tag family of each category)."""
+    return await _revit("tag.create", locals(), write=True, tool="revit_tag")
+
+
+@mcp.tool(annotations=WRITE)
+async def revit_create_dimension(
+    ids: Annotated[list[int], Field(min_length=2, description="Grids, levels (in a section/elevation) or parallel walls")],
+    point: Annotated[Point, Field(description="A point the dimension line passes through")],
+    view_id: int | None = None, wall_face: Literal["exterior", "interior"] = "exterior",
+    units: Units = "m", document: Doc = None,
+) -> dict:
+    """Create a linear dimension string between grids, levels or walls; returns the measured values."""
+    return await _revit("dimension.create", locals(), write=True, tool="revit_create_dimension")
+
+
+@mcp.tool(annotations=WRITE)
+async def revit_create_pipe(start: Point, end: Point, level: str | None = None, diameter: float | None = None,
+                            system_type: str | None = None, type: str | None = None,
+                            units: Units = "m", document: Doc = None) -> dict:
+    """Create a pipe between two points (z relative to the level). Needs pipe and piping-system types in the project (MEP/plumbing template)."""
+    return await _revit("pipe.create", locals(), write=True, tool="revit_create_pipe")
+
+
+@mcp.tool(annotations=WRITE)
+async def revit_create_duct(start: Point, end: Point, level: str | None = None,
+                            width: float | None = None, height: float | None = None, diameter: float | None = None,
+                            system_type: str | None = None, type: str | None = None,
+                            units: Units = "m", document: Doc = None) -> dict:
+    """Create a duct between two points (z relative to the level). Needs duct and mechanical-system types (MEP template)."""
+    return await _revit("duct.create", locals(), write=True, tool="revit_create_duct")
+
+
 _BATCHABLE = {
     "level.create", "grid.create", "wall.create", "wall_type.create", "floor.create", "ceiling.create", "roof.create",
     "family.place", "beam.create", "foundation.wall", "room.create", "parameter.set", "material.create",
     "elements.move", "view.create_plan", "view.create_section", "view.create_3d", "sheet.create", "sheet.add_view",
-    "schedule.create", "selection.set",
+    "schedule.create", "selection.set", "railing.create", "opening.create", "tag.create", "dimension.create",
+    "pipe.create", "duct.create",
 }
 
 

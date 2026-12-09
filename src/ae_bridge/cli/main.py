@@ -254,6 +254,78 @@ def cmd_doctor(_a) -> int:
     head("Connections")
     _test_bridges()
     cmd_clients(_a)
+    fixes = _doctor_fix() if getattr(_a, "fix", False) else []
+    if getattr(_a, "fix", False):
+        head("Automatic fixes")
+        for f in fixes:
+            out(OK, f)
+        if not fixes:
+            out(OK, "Nothing needed fixing.")
+    _next_steps()
+    return 0
+
+
+def _doctor_fix() -> list[str]:
+    """Repair what can be repaired without asking: token, output folder, missing bridges, client entries."""
+    done: list[str] = []
+    if not get_token(create=False):
+        get_token(create=True)
+        done.append("Created the security token")
+    paths.default_output_dir()
+    detected = detect_apps()
+    for key, mod in INSTALLABLE.items():
+        covers = _covers(key)
+        versions = sorted({a.version for a in detected if a.spec.key in covers})
+        if not versions or getattr(mod, "SUPPORTED", ("",)) == ():
+            continue
+        if key == "revit":
+            missing = [v for v in versions if v in revit.SUPPORTED and
+                       (v not in revit.installed_versions() or not (revit.addins_root() / v / "AEBridge" / "AEBridge.Revit.dll").exists())]
+        else:
+            missing = [] if mod.installed_versions() else versions[:1]
+        for v in missing:
+            if key == "revit" and revit.revit_running():
+                done.append(f"Revit {v}: add-in missing but Revit is open - close Revit and run 'ae-bridge doctor --fix' again")
+                continue
+            try:
+                r = mod.install(v)
+            except RuntimeError as e:
+                done.append(f"{BY_KEY[key].name}: {e}")
+                continue
+            done.append(f"{BY_KEY[key].name} {v}: {'installed' if r.ok else 'could not install - ' + r.message}".replace("  ", " "))
+    for c in cc.detected_clients():
+        if c.kind != "manual" and not cc.is_configured(c.key):
+            r = cc.configure(c.key)
+            done.append(f"{c.name}: {'configured' if r.ok else 'failed - ' + r.message}")
+    return done
+
+
+def _next_steps() -> None:
+    """Plain-language advice for the most likely next action."""
+    head("What to do now")
+    revit_versions = [a.version for a in detect_apps() if a.spec.key == "revit"]
+    live = running_bridges("revit")
+    if not revit_versions:
+        out(INFO, "Revit is not installed on this computer; AE Bridge works with the other detected applications only.")
+    elif live:
+        out(OK, "Revit is connected. Ask your assistant: \"Check the AE Bridge connection to Revit.\"")
+    elif revit.revit_running():
+        out(WARN, "Revit is open but the AE Bridge add-in is not running. Close Revit, run 'ae-bridge doctor --fix', "
+                  "open Revit again and click 'Always Load' when asked.")
+    else:
+        out(INFO, "Open Revit. Click 'Always Load' if it asks about AE Bridge; the 'AE Bridge' tab shows the connection.")
+    if not any(cc.is_configured(c.key) for c in cc.CLIENTS if c.kind != "manual"):
+        out(WARN, "No AI assistant is configured yet. Run: ae-bridge configure <assistant>  (see: ae-bridge clients)")
+    out(INFO, "Practice exercises: ae-bridge examples   (Arabic: ae-bridge examples --lang ar)")
+
+
+def cmd_examples(a) -> int:
+    from importlib.resources import files
+
+    text = files("ae_bridge").joinpath("data", "exercises.md").read_text(encoding="utf-8")
+    marker = {"en": "<!-- en -->", "ar": "<!-- ar -->", "tr": "<!-- tr -->"}[a.lang]
+    part = text.split(marker, 1)[1].split("<!-- end -->", 1)[0]
+    print(part.strip())
     return 0
 
 
@@ -424,7 +496,13 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(fn=cmd_configure)
 
     sub.add_parser("status", help="Short status overview").set_defaults(fn=cmd_status)
-    sub.add_parser("doctor", help="Diagnose problems").set_defaults(fn=cmd_doctor)
+    s = sub.add_parser("doctor", help="Diagnose problems (--fix repairs what it can)")
+    s.add_argument("--fix", action="store_true", help="Install missing bridges, recreate the token, configure detected assistants")
+    s.set_defaults(fn=cmd_doctor)
+
+    s = sub.add_parser("examples", help="Practice exercises to try with your AI assistant")
+    s.add_argument("--lang", choices=["en", "ar", "tr"], default="en")
+    s.set_defaults(fn=cmd_examples)
     sub.add_parser("test", help="Test MCP server and live application connections").set_defaults(fn=cmd_test)
     sub.add_parser("update", help="Update AE Bridge and its bridges").set_defaults(fn=cmd_update)
     sub.add_parser("repair", help="Reinstall bridges and client entries").set_defaults(fn=cmd_repair)

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
@@ -94,8 +94,14 @@ namespace AEBridge.Revit
             while (!ct.IsCancellationRequested)
             {
                 TcpClient client;
+#if NETFX
+                // .NET Framework has no cancellable overload; Stop() makes the pending accept throw.
+                try { client = await _listener!.AcceptTcpClientAsync(); }
+                catch (SocketException) when (ct.IsCancellationRequested) { return; }
+#else
                 try { client = await _listener!.AcceptTcpClientAsync(ct); }
                 catch (OperationCanceledException) { return; }
+#endif
                 catch (ObjectDisposedException) { return; }
                 catch (Exception ex) { Log.Error("Accept", ex); continue; }
                 _ = Task.Run(() => Handle(client, ct));
@@ -197,7 +203,7 @@ namespace AEBridge.Revit
             if (expected.Length < 32) return false;
             var a = Encoding.UTF8.GetBytes(given);
             var b = Encoding.UTF8.GetBytes(expected);
-            return a.Length == b.Length && CryptographicOperations.FixedTimeEquals(a, b);
+            return a.Length == b.Length && Compat.FixedTimeEquals(a, b);
         }
 
         private static JsonObject Ok(string id, JsonNode? result) =>
