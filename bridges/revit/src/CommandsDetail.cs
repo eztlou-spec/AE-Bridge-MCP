@@ -73,7 +73,22 @@ namespace AEBridge.Revit
 
             var created = new List<Element> { c.Doc.GetElement(stairsId) };
             string? railNote = null;
-            if (c.Bool("railings", true))
+            // Revit may already have added railings automatically (project's default stair railing setting).
+            var auto = ((Stairs)c.Doc.GetElement(stairsId)).GetAssociatedRailings().ToList();
+            if (!c.Bool("railings", true))
+            {
+                if (auto.Count > 0) c.Tx("Remove stair railings", () => c.Doc.Delete(auto));
+            }
+            else if (auto.Count > 0)
+            {
+                if (c.Has("railing_type"))
+                {
+                    var rt = c.FindType<RailingType>(c.Str("railing_type"));
+                    c.Tx("Stair railing type", () => { foreach (var id in auto) c.Doc.GetElement(id).ChangeTypeId(rt.Id); return 0; });
+                }
+                created.AddRange(auto.Select(id => c.Doc.GetElement(id)));
+            }
+            else
             {
                 var rtypes = new FilteredElementCollector(c.Doc).OfClass(typeof(RailingType)).Cast<RailingType>().ToList();
                 if (rtypes.Count == 0) railNote = "No railing type in the project, so no railings were added.";

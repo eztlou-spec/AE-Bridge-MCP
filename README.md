@@ -30,8 +30,8 @@ No uv yet? See [docs/installation.md](docs/installation.md). Students can simply
 | Integration | Status | Verified on |
 |---|---|---|
 | **Revit 2026** | **Tested** – 41-step live scenario through a real MCP session (see [test report](docs/test-report.md)) | Revit 2026.0.4 (build 26.0.4.409), Windows 11 |
-| Revit 2025 | Experimental – same .NET 8 code, not run on a real 2025 install | – |
-| Revit 2023/2024 | Planned (needs a .NET Framework 4.8 build) | – |
+| Revit 2025 | Experimental – .NET 8 build compiled against the official API reference assemblies, not run live | – |
+| Revit 2023/2024 | Experimental – .NET Framework 4.8 build compiled against the official API reference assemblies, not run live | – |
 | AutoCAD 2025/2026 (+ Architecture, MEP, Electrical, Civil 3D, Plant 3D, Advance Steel) | **Experimental** (v0.2.0.dev0). The add-in compiles against Autodesk's official AutoCAD .NET reference assemblies, but it has **not yet been run inside AutoCAD**. Generic drawing tools only | – |
 | 3ds Max 2023+, Maya 2023+, Fusion | **Experimental**. Written against the official Python APIs and **not yet run** in those applications. The shared bridge runtime is covered by real protocol tests | – |
 | Inventor, Robot Structural Analysis | **Experimental**. Uses the official COM automation (no add-in) and has **not yet been run** against those applications | – |

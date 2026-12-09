@@ -48,11 +48,25 @@ Artifacts: `Documents\AE-Bridge\images\e2e-3d - 3D View - E2E 3D.png`, `dwg\e2e-
 A follow-up live check confirmed that exporting with an existing file name now gets a timestamp suffix
 instead of overwriting.
 
+## Detailing tools (Revit 2026, 2026-12-09)
+
+`scripts/e2e_revit_detail.py`, new disposable project: **26 of 27 steps as expected.**
+
+| Tool | Result |
+|---|---|
+| `revit_create_opening` wall / floor / shaft | created; an opening that does not fit was refused (`invalid_argument`) |
+| `revit_create_railing` | created (Guardrail - Pipe) |
+| `revit_tag` rooms / door | Room Tag and Door Tag created |
+| `revit_create_dimension` | grids A-B-C: segments 6 m + 6 m; walls: 11.85 m |
+| `revit_create_pipe`, `revit_create_duct` | created with the default types of the architectural template |
+| `revit_create_stairs` | **failed**: "already has associated railings" - Revit adds railings automatically. Fixed (reuses them), not re-tested |
+
 ## Not verified
 
 * Curtain walls, ceilings, beams, wall foundations, columns and furniture placement: implemented, not in
   the live script.
-* Revit 2025 / 2023 / 2024.
+* Revit 2025 / 2023 / 2024 (builds compile; never run live).
+* The stairs fix (reusing the railings Revit adds automatically) - built, not re-run live.
 * Restarting Claude Desktop, Codex or Antigravity and calling tools from their UIs. Their config files
   were verified on disk only. The protocol path was verified with the official MCP client.
 * HTTP transport against a real remote client.

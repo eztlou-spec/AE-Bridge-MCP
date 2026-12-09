@@ -27,8 +27,8 @@ asistanınıza yapıştırın.
 | Entegrasyon | Durum |
 |---|---|
 | **Revit 2026** | **Test edildi** – gerçek Revit üzerinde gerçek MCP oturumuyla ([test raporu](../test-report.md)) |
-| Revit 2025 | Deneysel |
-| Revit 2023/2024 | Planlandı |
+| Revit 2025 | Deneysel (canlı test edilmedi) |
+| Revit 2023/2024 | Deneysel (.NET Framework 4.8, canlı test edilmedi) |
 | AutoCAD 2025/2026 ve tabanlı ürünler (Architecture, MEP, Electrical, Civil 3D, Plant 3D, Advance Steel) | **Deneysel** (v0.2.0.dev0). Eklenti Autodesk'in resmi başvuru derlemeleriyle hatasız derleniyor ancak **henüz AutoCAD içinde çalıştırılmadı**. Yalnızca genel çizim araçları |
 | 3ds Max 2023+, Maya 2023+, Fusion | **Deneysel**. Resmi Python API'lerine göre yazıldı, **henüz çalıştırılmadı** |
 | Inventor, Robot Structural Analysis | **Deneysel**. Resmi COM otomasyonu (eklentisiz), **henüz çalıştırılmadı** |

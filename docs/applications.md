@@ -11,8 +11,8 @@ Status definitions:
 | Application | Vendor | Status | Official API path |
 |---|---|---|---|
 | Revit 2026 | Autodesk | **Tested** | Revit .NET API add-in, ExternalEvent, Transactions |
-| Revit 2025 | Autodesk | Experimental (same net8 code) | same |
-| Revit 2023 / 2024 | Autodesk | Planned (needs net48 build) | same |
+| Revit 2025 | Autodesk | Experimental: net8 build, not run live | same |
+| Revit 2023 / 2024 | Autodesk | Experimental: net48 build (ships System.Text.Json beside it), not run live | same |
 | Dynamo | Autodesk | Planned | Through Revit bridge / .dyn files |
 | AutoCAD 2025/2026 | Autodesk | Experimental: compiled against the official reference assemblies, not yet run | .NET bundle add-in (`ApplicationPlugins`), Transactions, document lock |
 | AutoCAD Architecture / MEP / Electrical, Civil 3D, Plant 3D, Advance Steel 2025/2026 | Autodesk | Experimental, generic AutoCAD tools only | The same AutoCAD bundle (`Platform="AutoCAD*"`) |

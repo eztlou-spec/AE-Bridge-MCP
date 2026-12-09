@@ -3,7 +3,7 @@
 ## Requirements
 
 * Windows 10/11 (64-bit)
-* Revit 2025 or 2026 for the Revit integration (2023/2024 planned)
+* Revit 2023, 2024, 2025 or 2026 for the Revit integration (only 2026 is live-tested)
 * One MCP-capable AI assistant (Claude Desktop/Code, Codex, Gemini CLI, Antigravity, Cursor, Windsurf, VS Code Copilot)
 * Internet access once, to download AE Bridge and Python
 
