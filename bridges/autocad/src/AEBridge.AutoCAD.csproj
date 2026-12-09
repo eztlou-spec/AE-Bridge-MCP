@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    AE Bridge for AutoCAD 2025 / 2026 (release series R25, .NET 8).
+    One DLL loads in AutoCAD and every AutoCAD-based product of those years
+    (Architecture, MEP, Electrical, Civil 3D, Plant 3D, Map 3D, Advance Steel).
+    Compiled against Autodesk's official reference assemblies from NuGet (AutoCAD.NET).
+      dotnet build -c Release
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <OutputType>Library</OutputType>
+    <AssemblyName>AEBridge.AutoCAD</AssemblyName>
+    <RootNamespace>AEBridge.AutoCAD</RootNamespace>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Version>0.2.0</Version>
+    <Company>AE Bridge MCP</Company>
+    <Product>AE Bridge MCP</Product>
+    <Copyright>Copyright (c) 2026 Ahmed Eztlou</Copyright>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <PathMap>$(MSBuildProjectDirectory)=/_/bridges/autocad/src</PathMap>
+    <PathMap Condition="'$(ArtifactsPath)' != ''">$(PathMap),$([System.IO.Path]::GetFullPath('$(ArtifactsPath)'))=/_/artifacts</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Reference assemblies only; AutoCAD supplies the real ones at runtime. -->
+    <PackageReference Include="AutoCAD.NET" Version="25.0.1" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

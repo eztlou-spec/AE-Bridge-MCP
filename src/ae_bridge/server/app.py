@@ -1,4 +1,4 @@
-﻿"""The AE Bridge MCP server: universal tools + Revit tools."""
+"""The AE Bridge MCP server: universal tools + Revit tools."""
 from __future__ import annotations
 
 import hashlib
@@ -15,6 +15,7 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from .. import __version__
+from ..adapters import apps as other_apps
 from ..adapters import revit
 from ..adapters.catalog import APPS, BY_KEY
 from ..core import paths
@@ -24,7 +25,9 @@ from ..discovery.apps import detect_apps
 from ..security import audit, policy
 
 INSTRUCTIONS = """\
-AE Bridge MCP connects you to design applications running on the user's computer (Revit first).
+AE Bridge MCP connects you to design applications running on the user's computer.
+Revit is tested. AutoCAD (and AutoCAD-based products), 3ds Max, Maya, Fusion, Inventor and Robot tools
+(autocad_*, max_*, maya_*, fusion_*, inventor_*, robot_*) are EXPERIMENTAL: report their errors honestly.
 
 Conventions:
 * Lengths and coordinates use the `units` argument (default metres). Points are [x, y] or [x, y, z]
@@ -107,20 +110,32 @@ def apps_list() -> dict:
 
 
 @mcp.tool(annotations=READ)
-async def app_status(app: Annotated[str, Field(description="Application key, e.g. 'revit'")] = "revit") -> dict:
+async def app_status(app: Annotated[str, Field(description="Application key, e.g. 'revit', 'autocad', '3dsmax', 'maya', 'fusion', 'inventor', 'robot'")] = "revit") -> dict:
     """Check whether an application is connected and responding right now."""
     spec = BY_KEY.get(app)
     if spec is None:
         raise ToolError(f"Unknown app '{app}'. Known: {', '.join(BY_KEY)}")
-    if spec.status == "planned":
+    bridge_key = "revit" if app == "revit" else getattr(other_apps.BY_CATALOG_KEY.get(app), "key", None)
+    if spec.status == "planned" or bridge_key is None:
         return {"app": app, "connected": False, "integration_status": "planned",
                 "message": f"No {spec.name} integration exists yet ({spec.api})."}
-    live = running_bridges(app)
-    out: dict[str, Any] = {"app": app, "integration_status": spec.status, "instances": []}
-    for b in live:
-        entry: dict[str, Any] = {"version": b.version, "pid": b.pid, "port": b.port}
+    out: dict[str, Any] = {"app": app, "bridge": bridge_key, "integration_status": spec.status, "instances": []}
+    if bridge_key != "revit" and other_apps.BY_KEY[bridge_key].transport == "com":
         try:
-            info = await anyio.to_thread.run_sync(lambda: revit.call("app.info", {}, timeout=15, version=b.version))
+            info = await anyio.to_thread.run_sync(lambda: other_apps.call(bridge_key, "app.info", {}, timeout=15))
+            out["instances"].append({"responding": True, **info})
+        except BridgeError as e:
+            out["instances"].append({"responding": False, "error": str(e)})
+        out["connected"] = out["instances"][0]["responding"]
+        return out
+    live = running_bridges(bridge_key)
+    for b in live:
+        entry: dict[str, Any] = {"version": b.version, "pid": b.pid, "port": b.port, "product": b.extra.get("product")}
+        try:
+            if bridge_key == "revit":
+                info = await anyio.to_thread.run_sync(lambda: revit.call("app.info", {}, timeout=15, version=b.version))
+            else:
+                info = await anyio.to_thread.run_sync(lambda: other_apps.call(bridge_key, "app.info", {}, timeout=15, version=b.version))
             entry.update(responding=True, active_document=info.get("active_document"), build=info.get("build"))
         except BridgeError as e:
             entry.update(responding=False, error=str(e))
@@ -542,3 +557,9 @@ async def revit_backup_document(document: Doc = None) -> dict:
     await anyio.to_thread.run_sync(lambda: shutil.copy2(src, dst))
     note = "Unsaved changes in Revit are NOT in this backup." if info.get("is_modified") else ""
     return {"backup": str(dst), "source": str(src), "note": note}
+
+
+# ======================================================================= other applications
+from .app_tools import register_all as _register_other_apps  # noqa: E402
+
+OTHER_APP_TOOLS = _register_other_apps(mcp)

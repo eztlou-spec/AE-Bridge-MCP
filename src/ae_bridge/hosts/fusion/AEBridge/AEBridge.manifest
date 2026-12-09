@@ -1,0 +1,13 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "addin",
+  "id": "6e2c1b7a-4e0b-4c61-9a43-aeb12d6e0003",
+  "author": "AE Bridge MCP - Ahmed Eztlou",
+  "description": {
+    "": "AE Bridge MCP - connects AI assistants to Fusion (localhost only). https://ahmedeztlou.com"
+  },
+  "version": "0.2.0",
+  "runOnStartup": true,
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

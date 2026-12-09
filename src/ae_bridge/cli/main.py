@@ -10,7 +10,8 @@ import sys
 from pathlib import Path
 
 from .. import __version__
-from ..adapters import revit
+from ..adapters import apps as other_apps
+from ..adapters import installers, revit
 from ..adapters.catalog import APPS, BY_KEY
 from ..clients import configure as cc
 from ..core import paths
@@ -22,7 +23,12 @@ from ..security.token import get_token, rotate_token
 OK, BAD, WARN, INFO = "[ OK ]", "[FAIL]", "[WARN]", "[ .. ]"
 
 # apps whose bridge can be installed by this version
-INSTALLABLE = {"revit": revit}
+INSTALLABLE = {"revit": revit, **installers.INSTALLERS}
+
+
+def _covers(key: str) -> tuple[str, ...]:
+    b = other_apps.BY_KEY.get(key)
+    return b.covers if b else (key,)
 
 
 def out(tag: str, msg: str) -> None:
@@ -61,15 +67,24 @@ def _install_app(key: str) -> tuple[int, bool]:
     if mod is None:
         out(WARN, f"{spec.name}: no bridge available yet (status: {spec.status}).")
         return 0, False
-    versions = sorted({a.version for a in detect_apps() if a.spec.key == key})
+    covers = _covers(key)
+    versions = sorted({a.version for a in detect_apps() if a.spec.key in covers})
     if not versions:
-        out(WARN, f"{spec.name} is not installed on this computer.")
+        out(INFO, f"{spec.name} is not installed on this computer (skipped).")
         return 0, False
+    if getattr(mod, "SUPPORTED", None) == ("",):
+        versions = [""]  # Fusion: one add-in for every version
+    elif key == "autocad":
+        versions = [v for v in versions if v in mod.SUPPORTED][:1] or versions[:1]  # one bundle serves all R25 products
     fails, restart = 0, False
+    note = "" if key == "revit" else " [experimental: not yet verified in the real application]"
     for v in versions:
         r = mod.install(v)
-        out(OK if r.ok else BAD, f"{spec.name} {v}: {r.message}")
+        label = f"{spec.name} {v}".strip()
+        out(OK if r.ok else BAD, f"{label}: {r.message}{note if r.ok else ''}")
         fails += 0 if r.ok else 1
+        if r.restart_required:
+            out(WARN, f"{spec.name} is running: restart it to load AE Bridge.")
         restart = restart or r.restart_required
     return fails, restart
 
@@ -81,8 +96,6 @@ def cmd_install(a) -> int:
         f, r = _install_app(k)
         fails += f
         restart = restart or r
-    if restart:
-        out(WARN, "Revit is running: restart it to load the AE Bridge add-in.")
     return 1 if fails else 0
 
 
@@ -253,8 +266,8 @@ def cmd_setup(a) -> int:
     head("2-4. Engineering applications")
     apps = detect_apps()
     for x in apps:
-        compat = "bridge available" if x.spec.key in INSTALLABLE and x.version in getattr(INSTALLABLE.get(x.spec.key), "SUPPORTED", ()) \
-            else f"integration {x.spec.status}"
+        bkey = "revit" if x.spec.key == "revit" else getattr(other_apps.BY_CATALOG_KEY.get(x.spec.key), "key", None)
+        compat = f"bridge available ({x.spec.status})" if bkey else f"integration {x.spec.status}"
         out(OK, f"{x.spec.name} {x.version} ({x.build}) - {compat}")
     if not apps:
         out(INFO, "No supported applications found.")
@@ -302,7 +315,7 @@ def cmd_setup(a) -> int:
         fails += 1
     head("11. Next steps")
     if restart:
-        out(WARN, "Restart Revit so it loads the AE Bridge add-in (click 'Always Load' if Revit asks).")
+        out(WARN, "Restart the applications named above so they load AE Bridge (Revit: click 'Always Load' if asked).")
     elif any(x.spec.key == "revit" for x in apps) and not running_bridges("revit"):
         out(INFO, "Open Revit. Click 'Always Load' if asked about the AE Bridge add-in. The 'AE Bridge' tab shows the status.")
     for k in configured:

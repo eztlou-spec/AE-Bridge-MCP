@@ -27,7 +27,10 @@ ae-bridge setup
 | **Revit 2026** | **مُختبَر** على Revit حقيقي عبر جلسة MCP حقيقية ([تقرير الاختبار](../test-report.md)) |
 | Revit 2025 | تجريبي (نفس الكود، لم يُشغَّل على Revit 2025 فعلياً) |
 | Revit 2023/2024 | مخطط له |
-| AutoCAD وCivil 3D و3ds Max وغيرها | مخطط لها – يتم اكتشافها فقط دون أدوات حالياً |
+| AutoCAD 2025/2026 ومنتجاته (Architecture وMEP وElectrical وCivil 3D وPlant 3D وAdvance Steel) | **تجريبي** (v0.2.0.dev0). الإضافة تُترجم بلا أخطاء على مكتبات Autodesk الرسمية، لكنها **لم تُشغَّل بعد داخل AutoCAD**. أدوات رسم عامة فقط |
+| 3ds Max 2023+ وMaya 2023+ وFusion | **تجريبي**. مكتوب على واجهات Python الرسمية و**لم يُشغَّل بعد** داخل هذه البرامج |
+| Inventor وRobot Structural Analysis | **تجريبي**. عبر واجهة COM الرسمية (بدون إضافة) و**لم يُشغَّل بعد** |
+| Navisworks وForma وACC وInfraWorks وReCap وDynamo | مخطط لها. السبب لكل برنامج موضّح في [قائمة التطبيقات](../applications.md) |
 
 ## ماذا يستطيع الذكاء الاصطناعي أن يفعل في Revit
 
